@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Comparativas Empresariales – Tamaño, Personería y Régimen Tributario</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0b1020; --bg2:#0e1731;
+    --text:#eaf2ff; --muted:#a9b7d6;
+    --card:#ffffff10; --stroke:#2a4374; --ring:#3b82f6;
+    --acc1:#22d3ee; --acc2:#8b5cf6; --acc3:#60a5fa;
+    --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+    --r:18px; --shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background: radial-gradient(1200px 800px at 10% 10%, #0e1b3b 0%, transparent 55%),
+                radial-gradient(1000px 700px at 90% 20%, #0f274e 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+    color:var(--text);
+  }
+
+  /* Layout */
+  .wrap{max-width:1100px; margin:32px auto; padding:0 18px;}
+  header{
+    display:flex; gap:16px; align-items:center; justify-content:space-between; margin-bottom:18px;
+  }
+  .title{font-size:clamp(20px,3vw,28px); font-weight:800; letter-spacing:.3px}
+  .subtitle{font-size:14px; color:var(--muted)}
+
+  /* Tabs */
+  .tabs{display:flex; gap:8px; flex-wrap:wrap}
+  .tab{
+    border:1px solid var(--stroke); background:linear-gradient(180deg,#ffffff18,#ffffff06);
+    padding:10px 14px; border-radius:999px; cursor:pointer; font-weight:600; font-size:14px;
+    transition:.25s transform ease, .25s background ease, .25s border-color ease;
+    user-select:none; backdrop-filter: blur(6px);
+  }
+  .tab:hover{transform:translateY(-1px); border-color:#3b82f6}
+  .tab.active{background:linear-gradient(180deg,#2563eb55,#2563eb1c); border-color:#60a5fa; box-shadow:0 0 0 3px #2563eb33 inset}
+  .actions{display:flex; gap:10px; align-items:center}
+  .btn{
+    border:1px solid var(--stroke); background:#ffffff12; color:var(--text);
+    padding:10px 14px; border-radius:999px; cursor:pointer; font-weight:700; font-size:14px;
+    transition:.25s; backdrop-filter: blur(6px);
+  }
+  .btn:hover{transform:translateY(-1px); border-color:#60a5fa; box-shadow:0 0 0 3px #2563eb33 inset}
+  .btn.primary{background:linear-gradient(180deg,#1f5bd855,#1f5bd81c); border-color:#3b82f6}
+
+  /* Card */
+  .card{
+    border:1px solid var(--stroke); background:linear-gradient(180deg,#ffffff15,#ffffff08);
+    border-radius:var(--r); padding:18px; box-shadow:var(--shadow); backdrop-filter: blur(8px);
+    animation:pop .5s ease both;
+  }
+  @keyframes pop{from{transform:translateY(6px); opacity:0} to{transform:none; opacity:1}}
+
+  /* Controls row (UIT input) */
+  .controls{
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:12px;
+  }
+  .field{
+    border:1px solid var(--stroke); background:#0b1226b3; border-radius:12px; padding:10px 12px; display:flex; align-items:center; gap:8px;
+  }
+  .field label{font-size:13px; color:var(--muted)}
+  .field input{
+    all:unset; padding:4px 6px; background:#ffffff10; border-radius:8px; min-width:90px; text-align:right; font-weight:700;
+  }
+  .note{font-size:12px; color:var(--muted)}
+
+  /* Table */
+  .table-wrap{overflow:auto; border-radius:14px; border:1px solid var(--stroke)}
+  table{width:100%; border-collapse:separate; border-spacing:0; min-width:720px; background:#0c1428aa}
+  thead th{
+    position:sticky; top:0; z-index:2; background:linear-gradient(180deg,#0f2044,#0d1934);
+    color:#dbeafe; text-align:left; font-size:13px; letter-spacing:.2px; padding:12px 14px; border-bottom:1px solid var(--stroke)
+  }
+  tbody td{padding:12px 14px; border-bottom:1px solid #29417355; color:#e9f1ff; font-size:14px}
+  tbody tr{transition:.2s background ease}
+  tbody tr:hover{background:#1b2a51a0}
+  tbody tr:last-child td{border-bottom:none}
+  .tag{
+    display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; font-weight:700;
+    border:1px solid #3b82f6; background:#3b82f622; color:#bfdbfe;
+  }
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+  .hint{color:var(--muted); font-size:12px}
+
+  /* Responsive: turn table rows into cards */
+  @media (max-width:720px){
+    table{min-width:0}
+    thead{display:none}
+    tbody tr{display:grid; gap:10px; padding:12px}
+    tbody td{display:grid; grid-template-columns:130px 1fr; gap:10px; border-bottom:none; padding:6px 0}
+    tbody td::before{content:attr(data-th); color:#a9b7d6; font-weight:600; font-size:12px}
+    .table-wrap{border:none; background:transparent}
+    .card{padding:14px}
+  }
+
+  /* Tiny orb accents */
+  .orb{
+    position:fixed; width:420px; height:420px; border-radius:50%;
+    filter:blur(60px); opacity:.18; z-index:-1; pointer-events:none;
+    background: radial-gradient(closest-side, var(--acc1), transparent);
+  }
+  .orb.b{right:-120px; top:20vh; background: radial-gradient(closest-side, var(--acc2), transparent)}
+  .orb.c{left:-140px; bottom:10vh; background: radial-gradient(closest-side, var(--acc3), transparent)}
+</style>
+</head>
+<body>
+  <div class="orb"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">Comparativas para tu empresa</div>
+        <div class="subtitle">Tamaño (por ventas), Personería jurídica y Régimen tributario</div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="toggleTheme" title="Modo claro/oscuro">🌓 Tema</button>
+        <button class="btn primary" id="printBtn">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-target="tamanio">Tamaño de Empresa</div>
+      <div class="tab" data-target="personeria">Personería Jurídica</div>
+      <div class="tab" data-target="regimen">Régimen Tributario</div>
+    </div>
+
+    <!-- ====== TAB 1: TAMAÑO ====== -->
+    <section id="tamanio" class="card" style="margin-top:14px">
+      <div class="controls">
+        <div class="field">
+          <label for="uit">Valor UIT (S/)</label>
+          <input type="number" id="uit" value="5350" step="1" min="1000">
+        </div>
+        <span class="note">* Se recalculan los montos en soles automáticamente.</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tblTamanio">
+          <thead>
+            <tr>
+              <th>Tipo de Empresa</th>
+              <th>Nivel de Ventas Anuales (en UIT)</th>
+              <th>Cálculo</th>
+              <th>Nivel de Ventas Anuales (en Soles)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">Referencia: 2025 (UIT referencial S/ 5,350). Puedes ajustar la UIT arriba.</p>
+    </section>
+
+    <!-- ====== TAB 2: PERSONERÍA ====== -->
+    <section id="personeria" class="card" style="margin-top:14px; display:none">
+      <div class="table-wrap">
+        <table id="tblPers">
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>E.I.R.L. <span class="tag">Individual</span></th>
+              <th>S.C.R.L. <span class="tag">Socios 2–20</span></th>
+              <th>S.A.C. <span class="tag">Cerrada</span></th>
+              <th>S.A.A. <span class="tag">Abierta</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-th="Característica">N° de Socios</td>
+              <td data-th="E.I.R.L.">Uno solo (es unipersonal).</td>
+              <td data-th="S.C.R.L.">Mínimo 2, máximo 20.</td>
+              <td data-th="S.A.C.">Mínimo 2, máximo 20.</td>
+              <td data-th="S.A.A.">Mínimo 750.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Responsabilidad</td>
+              <td data-th="E.I.R.L.">Limitada al patrimonio de la empresa.</td>
+              <td data-th="S.C.R.L.">Limitada al capital aportado por cada socio.</td>
+              <td data-th="S.A.C.">Limitada al capital aportado por cada socio.</td>
+              <td data-th="S.A.A.">Limitada al capital aportado por cada socio.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Capital Social</td>
+              <td data-th="E.I.R.L.">Definido por el único titular.</td>
+              <td data-th="S.C.R.L.">Se divide en participaciones.</td>
+              <td data-th="S.A.C.">Se divide en acciones.</td>
+              <td data-th="S.A.A.">Acciones inscritas en el Mercado de Valores.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Transferencia</td>
+              <td data-th="E.I.R.L.">No se pueden vender partes (un solo dueño).</td>
+              <td data-th="S.C.R.L.">Formal, con escritura pública.</td>
+              <td data-th="S.A.C.">Ágil, con documento privado.</td>
+              <td data-th="S.A.A.">Libre en la Bolsa de Valores.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Órganos</td>
+              <td data-th="E.I.R.L.">Titular • Gerencia</td>
+              <td data-th="S.C.R.L.">Junta de Socios • Gerencia</td>
+              <td data-th="S.A.C.">Junta de Accionistas • Gerencia • Directorio (opcional)</td>
+              <td data-th="S.A.A.">Junta de Accionistas • Gerencia • Directorio (obligatorio)</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Ideal para...</td>
+              <td data-th="E.I.R.L.">Negocios individuales que protegen patrimonio.</td>
+              <td data-th="S.C.R.L.">Empresas familiares o de amigos estables.</td>
+              <td data-th="S.A.C.">Startups con proyección y flexibilidad.</td>
+              <td data-th="S.A.A.">Grandes corporaciones que buscan financiamiento público.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====== TAB 3: RÉGIMEN ====== -->
+    <section id="regimen" class="card" style="margin-top:14px; display:none">
+      <div class="table-wrap">
+        <table id="tblReg">
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>Nuevo RUS (NRUS)</th>
+              <th>Régimen Especial (RER)</th>
+              <th>Régimen MYPE Tributario (RMT)</th>
+              <th>Régimen General (RG)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-th="Característica">¿Quiénes pueden acogerse?</td>
+              <td data-th="NRUS">Solo Personas Naturales (no sociedades).</td>
+              <td data-th="RER">Personas Naturales y Jurídicas.</td>
+              <td data-th="RMT">Personas Naturales y Jurídicas.</td>
+              <td data-th="RG">Personas Naturales y Jurídicas.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Límite de Ingresos Anuales</td>
+              <td data-th="NRUS">Hasta S/ 96,000.</td>
+              <td data-th="RER">Hasta S/ 525,000.</td>
+              <td data-th="RMT"><span id="rmtLimite" class="mono">Hasta 1,700 UIT</span> (ref.).</td>
+              <td data-th="RG">Sin límite.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Comprobantes de Pago</td>
+              <td data-th="NRUS">Boletas y tickets (no facturas).</td>
+              <td data-th="RER">Facturas, Boletas y demás.</td>
+              <td data-th="RMT">Facturas, Boletas y demás.</td>
+              <td data-th="RG">Facturas, Boletas y demás.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Cálculo del Impuesto</td>
+              <td data-th="NRUS">Cuota mensual fija (S/ 20 o S/ 50).</td>
+              <td data-th="RER">Sobre ingresos netos mensuales.</td>
+              <td data-th="RMT">Sobre utilidad neta anual (Ingresos - Gastos).</td>
+              <td data-th="RG">Sobre utilidad neta anual (Ingresos - Gastos).</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Tasa de Imp. a la Renta</td>
+              <td data-th="NRUS">No paga IR como tal.</td>
+              <td data-th="RER">1.5% mensual (pago definitivo).</td>
+              <td data-th="RMT">Progresiva anual: 10% hasta 15 UIT; 29.5% sobre el exceso.</td>
+              <td data-th="RG">Tasa plena anual: 29.5% sobre la utilidad.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">¿Permite deducir gastos?</td>
+              <td data-th="NRUS">NO.</td>
+              <td data-th="RER">NO.</td>
+              <td data-th="RMT">SÍ. Deducción de gastos del negocio.</td>
+              <td data-th="RG">SÍ. Todos los gastos necesarios.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Libros Contables</td>
+              <td data-th="NRUS">No requiere libros.</td>
+              <td data-th="RER">Simplificados (Compras/Ventas).</td>
+              <td data-th="RMT">Simplificados o completos (según ingresos).</td>
+              <td data-th="RG">Contabilidad completa obligatoria.</td>
+            </tr>
+            <tr>
+              <td data-th="Característica">Ideal para...</td>
+              <td data-th="NRUS">Bodegas/puestos que venden a consumidor final.</td>
+              <td data-th="RER">Negocios pequeños con pocos gastos.</td>
+              <td data-th="RMT">MYPE en crecimiento que necesitan deducir gastos.</td>
+              <td data-th="RG">Medianas y grandes empresas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">El límite del RMT se muestra en UIT; al cambiar la UIT, puedes estimar su equivalente en soles.</p>
+    </section>
+  </div>
+
+<script>
+  // ====== THEME TOGGLE ======
+  (function(){
+    const btn = document.getElementById('toggleTheme');
+    const prefer = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    let light = false;
+    function apply(){
+      document.documentElement.style.setProperty('--bg1', light ? '#f7f8fb' : '#0b1020');
+      document.documentElement.style.setProperty('--bg2', light ? '#e9eef7' : '#0e1731');
+      document.documentElement.style.setProperty('--text', light ? '#0e1220' : '#eaf2ff');
+      document.documentElement.style.setProperty('--muted', light ? '#4b5563' : '#a9b7d6');
+      document.documentElement.style.setProperty('--card', light ? '#00000008' : '#ffffff10');
+      document.documentElement.style.setProperty('--stroke', light ? '#d1d5db' : '#2a4374');
+    }
+    light = false || prefer===true && false; // default dark; keep simple
+    apply();
+    btn.addEventListener('click', ()=>{ light=!light; apply(); });
+  })();
+
+  // ====== PRINT ======
+  document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+  // ====== TABS ======
+  const tabs = document.querySelectorAll('.tab');
+  const sections = ['tamanio','personeria','regimen'].map(id=>document.getElementById(id));
+  tabs.forEach(t=>{
+    t.addEventListener('click', ()=>{
+      tabs.forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      const target = t.dataset.target;
+      sections.forEach(s=>{ s.style.display = (s.id===target)?'block':'none'; });
+      // scroll to top of card on mobile
+      document.getElementById(target).scrollIntoView({behavior:'smooth', block:'start'});
+    })
+  });
+
+  // ====== DATA & RENDER: TAMAÑO ======
+  const tamanioData = [
+    {
+      tipo:'Microempresa',
+      uit:'Hasta 150 UIT',
+      calc:(uit)=>`150 × ${fmt(uit)}`,
+      soles:(uit)=>`Hasta S/ ${fmt(150*uit)}`
+    },
+    {
+      tipo:'Pequeña Empresa',
+      uit:'> 150 y ≤ 1,700 UIT',
+      calc:(uit)=>`1,700 × ${fmt(uit)}`,
+      soles:(uit)=>`> S/ ${fmt(150*uit)} y ≤ S/ ${fmt(1700*uit)}`
+    },
+    {
+      tipo:'Mediana Empresa',
+      uit:'> 1,700 y ≤ 2,300 UIT',
+      calc:(uit)=>`2,300 × ${fmt(uit)}`,
+      soles:(uit)=>`> S/ ${fmt(1700*uit)} y ≤ S/ ${fmt(2300*uit)}`
+    },
+    {
+      tipo:'Gran Empresa',
+      uit:'> 2,300 UIT',
+      calc:(uit)=>`> 2,300 × ${fmt(uit)}`,
+      soles:(uit)=>`Más de S/ ${fmt(2300*uit)}`
+    }
+  ];
+  const tbodyT = document.querySelector('#tblTamanio tbody');
+  const uitInput = document.getElementById('uit');
+
+  function fmt(n){
+    try{
+      return Number(n).toLocaleString('es-PE', {maximumFractionDigits:0});
+    }catch(e){ return n; }
+  }
+  function renderTamanio(){
+    const uit = Number(uitInput.value)||5350;
+    tbodyT.innerHTML = '';
+    tamanioData.forEach(row=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td data-th="Tipo de Empresa"><strong>${row.tipo}</strong></td>
+        <td data-th="Nivel de Ventas (UIT)">${row.uit}</td>
+        <td data-th="Cálculo" class="mono">${row.calc(uit)}</td>
+        <td data-th="Nivel de Ventas (S/)"><span class="mono">${row.soles(uit)}</span></td>
+      `;
+      tbodyT.appendChild(tr);
+    });
+    // Update RMT helper text with soles equivalent for 1,700 UIT
+    const rmt = document.getElementById('rmtLimite');
+    if(rmt){ rmt.textContent = `Hasta 1,700 UIT (≈ S/ ${fmt(1700*uit)})`; }
+  }
+  uitInput.addEventListener('input', renderTamanio);
+  renderTamanio();
+
+  // ====== LITTLE ENTRANCE ANIM ON SCROLL ======
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.animation = 'pop .55s ease both';
+        observer.unobserve(e.target);
+      }
+    });
+  }, {threshold:.1});
+  document.querySelectorAll('.card').forEach(c=>observer.observe(c));
+</script>
+</body>
+</html>
